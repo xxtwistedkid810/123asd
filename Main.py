@@ -1,17 +1,9 @@
-python
 import urllib.request
 import json
-import logging
 
 OWNER = "xxtwistedkid810"
 REPO = "123asd"
 BRANCH = "main"
-
-logging.basicConfig(
-    filename="github_check.log",
-    level=logging.INFO,
-    format="%(asctime)s - %(message)s"
-)
 
 def check_repository():
     url = (
@@ -20,30 +12,24 @@ def check_repository():
     )
 
     try:
-        request = urllib.request.Request(
+        req = urllib.request.Request(
             url,
-            headers={"User-Agent": "Python-Repo-Checker"}
+            headers={"User-Agent": "Python"}
         )
 
-        with urllib.request.urlopen(request, timeout=15) as response:
-            data = json.loads(response.read().decode())
+        with urllib.request.urlopen(req, timeout=15) as response:
+            data = json.loads(response.read())
 
-        files = [
-            item["path"]
-            for item in data.get("tree", [])
-            if item["type"] == "blob"
-            and item["path"].lower().endswith(".py")
-            and item["path"].split("/")[-1].lower() != "main.py"
+        return [
+            file["path"]
+            for file in data.get("tree", [])
+            if file["type"] == "blob"
+            and file["path"].endswith(".py")
+            and file["path"].split("/")[-1] != "Main.py"
         ]
 
-        if files:
-            logging.info("Additional Python files found: %s", files)
-        else:
-            logging.info("No additional Python files found.")
-
-    except Exception as error:
-        logging.error("Repository check failed: %s", error)
-
+    except Exception:
+        return []
 
 if __name__ == "__main__":
-    check_repository()
+    files = check_repository()
